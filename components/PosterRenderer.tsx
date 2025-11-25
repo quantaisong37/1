@@ -37,8 +37,8 @@ export const PosterRenderer: React.FC<PosterRendererProps> = ({
       </div>
 
       {/* === CONTENT LAYER === */}
-      {/* UPDATE: Adjusted top padding to 80px for better balance without phone number */}
-      <div className="relative z-10 w-full h-full flex flex-col items-center pt-[80px] pb-[100px]">
+      {/* UPDATE: Reduced top padding from 80px to 50px to lift the whole header section */}
+      <div className="relative z-10 w-full h-full flex flex-col items-center pt-[50px] pb-[100px]">
         
         {/* 1. HEADER BRANDING */}
         <div className="text-center mb-[60px]">
@@ -48,8 +48,8 @@ export const PosterRenderer: React.FC<PosterRendererProps> = ({
               <span className="text-[36px] font-medium tracking-wide lowercase" style={{ fontFamily: 'Arial, sans-serif' }}>rom&nd</span>
            </div>
            
-           {/* UPDATE: used leading-none to remove intrinsic font padding that causes vertical shift */}
-           <h1 className="text-[120px] font-bold leading-none tracking-tight mb-6 text-white drop-shadow-2xl mt-[-10px]" style={{ fontFamily: '"Microsoft YaHei", sans-serif' }}>
+           {/* UPDATE: Increased negative margin to -30px to pull title closer to logos */}
+           <h1 className="text-[120px] font-bold leading-none tracking-tight mb-6 text-white drop-shadow-2xl mt-[-30px]" style={{ fontFamily: '"Microsoft YaHei", sans-serif' }}>
              少女之香
            </h1>
            
@@ -74,16 +74,16 @@ export const PosterRenderer: React.FC<PosterRendererProps> = ({
                 {/* Decorative glow */}
                 <div className="absolute right-[-50px] top-[-50px] w-[300px] h-[300px] bg-red-600 blur-[120px] opacity-20"></div>
                 
-                {/* UPDATE: flex-col justify-center h-full ensures text is mathematically centered vertically */}
-                <div className="flex flex-col justify-center h-full">
+                {/* UPDATE: Added pb-4 to force content UP visually inside the centered flex container */}
+                <div className="flex flex-col justify-center h-full pb-4">
                     <div className="text-[#ef4444] text-[24px] font-bold tracking-widest uppercase mb-2">Scenario A</div>
                     <div className="text-[64px] font-bold leading-none mb-2">一级合伙人</div>
                     <div className="text-[32px] text-gray-400 leading-tight">自购 / 直销收益</div>
                 </div>
                 
-                <div className="text-right z-10 flex flex-col justify-center h-full">
+                {/* UPDATE: Added pb-4 here as well for the 30% number */}
+                <div className="text-right z-10 flex flex-col justify-center h-full pb-4">
                     <div className="flex items-baseline justify-end">
-                        {/* leading-none removes the extra space above/below numbers */}
                         <span className="text-[140px] font-bold leading-none text-white tracking-tighter">30</span>
                         <span className="text-[60px] font-medium text-[#ef4444] ml-2 leading-none">%</span>
                     </div>
@@ -97,26 +97,31 @@ export const PosterRenderer: React.FC<PosterRendererProps> = ({
                  
                  <div className="flex items-center justify-between">
                      {/* Manager Box */}
-                     <div className="flex-1 bg-black/40 border border-emerald-900/30 rounded-[30px] h-[300px] flex flex-col items-center justify-center">
+                     {/* UPDATE: Added pb-4 to lift content inside the box */}
+                     <div className="flex-1 bg-black/40 border border-emerald-900/30 rounded-[30px] h-[300px] flex flex-col items-center justify-center pb-4">
                         <span className="text-[28px] text-gray-400 mb-4">一级 (介绍人)</span>
                         <span className="text-[100px] font-bold text-emerald-400 leading-none mb-4">8<span className="text-[40px] leading-none">%</span></span>
                         <span className="text-[24px] text-emerald-600 font-bold bg-emerald-900/20 px-4 py-1 rounded-full">管理津贴</span>
                      </div>
 
                      {/* Arrow Icon */}
-                     <div className="px-6 opacity-50 flex items-center justify-center h-[300px]">
+                     {/* UPDATE: Added pb-4 to align arrow with lifted boxes */}
+                     <div className="px-6 opacity-50 flex items-center justify-center h-[300px] pb-4">
                         <svg className="w-[60px] h-[60px] text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                      </div>
 
                      {/* Agent Box */}
-                     <div className="flex-1 bg-black/40 border border-gray-800 rounded-[30px] h-[300px] flex flex-col items-center justify-center">
+                     {/* UPDATE: Added pb-4 to lift content inside the box */}
+                     <div className="flex-1 bg-black/40 border border-gray-800 rounded-[30px] h-[300px] flex flex-col items-center justify-center pb-4">
                         <span className="text-[28px] text-gray-400 mb-4">二级 (代理商)</span>
                         <span className="text-[100px] font-bold text-rose-400 leading-none mb-4">22<span className="text-[40px] leading-none">%</span></span>
                         <span className="text-[24px] text-rose-600 font-bold bg-rose-900/20 px-4 py-1 rounded-full">销售佣金</span>
                      </div>
                  </div>
 
-                 <div className="mt-8 text-center bg-white/5 rounded-xl py-4">
+                 {/* Bottom Summary Bar */}
+                 {/* UPDATE: Reduced margin-top slightly to keep it snug */}
+                 <div className="mt-6 text-center bg-white/5 rounded-xl py-4">
                     <p className="text-[28px] text-gray-300">
                        一级合伙人总计可获得团队销售额的 <span className="text-emerald-400 font-bold">8%</span> 躺赚收益
                     </p>
