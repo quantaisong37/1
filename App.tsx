@@ -17,6 +17,144 @@ const DEFAULT_ASSETS = {
   } as PresentationData
 };
 
+// --- FALLBACK DATA (Smart Backup for when API Fails) ---
+const FALLBACK_PRESENTATION_DATA: PresentationData = {
+  title: "少女之香 | 2024 中国区战略规划",
+  slides: [
+    {
+      id: 1,
+      title: "少女之香",
+      subtitle: "Espoir & Rom&nd 中国区官方总代理 • 微信生态合伙人计划",
+      bullets: ["韩妆双巨头入驻", "官方正品保障", "零门槛分销裂变", "开启美业新蓝海"],
+      theme: BrandTheme.INTRO,
+      visualPrompt: "Luxury cosmetic branding intro",
+      footerText: "2024 STRATEGIC PARTNERSHIP"
+    },
+    {
+      id: 2,
+      title: "ESPOIR 艾丝珀",
+      subtitle: "专业彩妆 • 极致丝绒 • 韩国第一底妆品牌",
+      bullets: ["Be Velvet 丝绒红气垫：销量突破百万", "专为亚洲肌肤研发的专业底妆", "深受韩国化妆师与明星喜爱", "高端质感，重新定义专业彩妆"],
+      theme: BrandTheme.ESPOIR,
+      visualPrompt: "Espoir red velvet cushion texture",
+      footerText: "PROFESSIONAL MAKEUP BRAND"
+    },
+    {
+      id: 3,
+      title: "Rom&nd 罗曼",
+      subtitle: "色彩专家 • 果汁唇釉 • 现象级潮流品牌",
+      bullets: ["Juicy Lasting Tint：打造玻璃水光唇", "精准捕捉 Z 世代审美", "高频联名，引爆社交媒体话题", "性价比之王，复购率极高"],
+      theme: BrandTheme.ROMAND,
+      visualPrompt: "Romand juicy tint pink texture",
+      footerText: "TRENDY K-BEAUTY"
+    },
+    {
+      id: 4,
+      title: "商业模式革新",
+      subtitle: "微信小程序 • 社交电商新纪元",
+      bullets: ["去中心化：无需囤货，无需发货", "私域流量：自购省钱，分享赚钱", "自动绑定：分享二维码即刻锁定粉丝", "数字化运营：后台自动结算佣金"],
+      theme: BrandTheme.BUSINESS,
+      visualPrompt: "Digital wechat commerce abstract",
+      footerText: "BUSINESS MODEL INNOVATION"
+    },
+    {
+      id: 5,
+      title: "高额佣金政策",
+      subtitle: "最高 30% 零售分润 • 让分享更有价值",
+      bullets: ["一级合伙人：自卖/直推获得 30% 佣金", "团队裂变：下级销售获得 8% 管理津贴", "透明结算：每一笔收益清晰可见", "提现秒到：微信钱包直接入账"],
+      theme: BrandTheme.BUSINESS,
+      visualPrompt: "Financial growth graph",
+      footerText: "COMMISSION POLICY",
+      calculation: {
+        title: "收益演示：红气垫 (¥150)",
+        items: [
+          { label: "商品售价", value: "¥150", highlight: false },
+          { label: "一级佣金 (30%)", value: "¥45", highlight: true },
+          { label: "二级津贴 (8%)", value: "¥12", highlight: false }
+        ]
+      }
+    },
+    {
+      id: 6,
+      title: "立即加入",
+      subtitle: "扫描二维码 • 开启您的美妆事业",
+      bullets: ["长按识别右侧二维码", "完善信息注册合伙人", "获取您的专属推广海报", "开始第一笔躺赚收益"],
+      theme: BrandTheme.INTRO,
+      visualPrompt: "Call to action luxury background",
+      footerText: "JOIN US NOW"
+    }
+  ]
+};
+
+// --- HELPER COMPONENT FOR SCALING PREVIEW ---
+// Fix: Use a more robust containment strategy with absolute positioning and strict aspect ratio
+const ScaledPosterPreview: React.FC<{
+  bgImageEspoir?: string;
+  bgImageRomand?: string;
+  qrCodeImage?: string | null;
+  onUploadQrCode?: () => void;
+}> = (props) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (!containerRef.current) return;
+      const { clientWidth, clientHeight } = containerRef.current;
+      
+      // Target dimensions
+      const targetW = 1080;
+      const targetH = 1920;
+      
+      // Add a 20px buffer padding
+      const availableW = clientWidth - 40;
+      const availableH = clientHeight - 40;
+
+      const scaleX = availableW / targetW;
+      const scaleY = availableH / targetH;
+      
+      // Fit completely within the container
+      setScale(Math.min(scaleX, scaleY));
+    };
+
+    // Initial
+    handleResize();
+    // Watch
+    window.addEventListener('resize', handleResize);
+    // Use ResizeObserver for more robust container detection
+    const observer = new ResizeObserver(handleResize);
+    if (containerRef.current) observer.observe(containerRef.current);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      observer.disconnect();
+    };
+  }, []);
+
+  return (
+    <div 
+      ref={containerRef} 
+      className="w-full h-full flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm overflow-hidden p-4"
+    >
+       {/* Wrapper that scales */}
+       <div 
+         style={{ 
+           width: '1080px', 
+           height: '1920px', 
+           transform: `scale(${scale})`,
+           transformOrigin: 'center center',
+           boxShadow: '0 50px 100px -20px rgba(0,0,0,0.7)',
+           borderRadius: '0px'
+         }}
+         className="flex-shrink-0 bg-black"
+       >
+          <PosterRenderer {...props} />
+       </div>
+    </div>
+  );
+};
+
+
 const App: React.FC = () => {
   const [data, setData] = useState<PresentationData | null>(null);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
@@ -47,8 +185,11 @@ const App: React.FC = () => {
       setCurrentSlideIndex(0);
       setViewMode('presentation');
     } catch (err: any) {
-      console.error(err);
-      setError("生成演示文稿失败，请检查网络或 API Key。");
+      console.warn("AI Generation failed, switching to Fallback Mode:", err);
+      // 2. FALLBACK MECHANISM
+      setData(FALLBACK_PRESENTATION_DATA);
+      setCurrentSlideIndex(0);
+      setViewMode('presentation');
     } finally {
       setLoading(false);
     }
@@ -116,8 +257,6 @@ const App: React.FC = () => {
         const imgEspoir = getThemeImage(BrandTheme.ESPOIR);
         const imgRomand = getThemeImage(BrandTheme.ROMAND);
         await exportPosterToImage(imgEspoir, imgRomand, qrCodeImage);
-        // Alert is usually not needed on mobile if download triggers, but helpful for debug
-        // alert("海报图片已生成！长按保存到相册。");
     } catch (e) {
         console.error(e);
         alert("海报导出失败，请重试。");
@@ -212,8 +351,6 @@ const App: React.FC = () => {
               <span>策划新方案<br/><span className="text-xs font-normal opacity-70 normal-case tracking-normal">Admin AI Tool</span></span>
             </button>
           </div>
-
-          {error && <p className="mt-6 text-red-400 text-sm bg-black/80 p-3 rounded-lg border border-red-900/50">{error}</p>}
         </div>
       </div>
     );
@@ -279,7 +416,7 @@ const App: React.FC = () => {
           {/* Download Button */}
           <button 
             onClick={viewMode === 'presentation' ? handleExportPdf : handleExportPoster}
-            disabled={isExporting || (viewMode === 'poster' && !qrCodeImage)} // Disable poster download if no QR
+            disabled={isExporting || (viewMode === 'poster' && !qrCodeImage)} 
             className={`mt-4 w-full py-4 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-3 transition-all shadow-lg
               ${isExporting 
                 ? 'bg-gray-800 text-gray-500 cursor-wait' 
@@ -304,7 +441,7 @@ const App: React.FC = () => {
              <p className="text-center text-xs text-rose-500 mt-2 animate-pulse">请先上传二维码</p>
           )}
 
-          {/* Mode Switcher (Only if not in Partner Mode strictly) */}
+          {/* Mode Switcher */}
           {!isPartnerMode && (
             <div className="mt-8 pt-6 border-t border-white/5 hidden md:block">
               <p className="text-xs font-bold text-gray-600 uppercase tracking-wider mb-3">预览模式</p>
@@ -351,23 +488,13 @@ const App: React.FC = () => {
             <button onClick={nextSlide} className="absolute right-4 top-1/2 -translate-y-1/2 p-4 text-white/20 hover:text-white transition-all z-20 hidden md:block"><span className="text-4xl">›</span></button>
           </>
         ) : (
-          /* Poster View */
-          <div className="h-full w-full flex items-center justify-center bg-dots-pattern">
-             {/* Scale container to fit screen but keep aspect ratio */}
-             <div className="relative h-[85vh] md:h-[90vh] aspect-[9/16] shadow-[0_0_100px_rgba(0,0,0,0.5)] border border-white/5 rounded-2xl overflow-hidden ring-1 ring-white/10">
-                <PosterRenderer 
-                   bgImageEspoir={getThemeImage(BrandTheme.ESPOIR)}
-                   bgImageRomand={getThemeImage(BrandTheme.ROMAND)}
-                   qrCodeImage={qrCodeImage}
-                   onUploadQrCode={triggerQrUpload}
-                />
-             </div>
-             
-             {/* Mobile: Helper Text */}
-             <div className="absolute bottom-6 text-white/30 text-xs md:hidden animate-pulse">
-                预览模式 • 实际导出为高清大图
-             </div>
-          </div>
+          /* Scaled Poster View */
+          <ScaledPosterPreview 
+             bgImageEspoir={getThemeImage(BrandTheme.ESPOIR)}
+             bgImageRomand={getThemeImage(BrandTheme.ROMAND)}
+             qrCodeImage={qrCodeImage}
+             onUploadQrCode={triggerQrUpload}
+          />
         )}
 
       </div>
